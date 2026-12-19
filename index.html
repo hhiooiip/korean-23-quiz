@@ -214,6 +214,9 @@
   .subbar.show{opacity:1;transform:translate(-50%,0)}
   .sb-ko{font-size:14px;font-weight:700;line-height:1.5}
   .sb-zh{font-size:12.5px;color:#c9dcf0;line-height:1.5;margin-top:1px}
+  .exam .option .opt-text i{display:none !important}
+  .exam .box-h .linkbtn[onclick*="toggleZh"]{display:none !important}
+  .exam .passage .zh,.exam .script .zh{display:none !important}
   .sb-spk{display:inline-block;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:5px;background:#2f5d8a;margin-right:6px;vertical-align:1px}
   @media print{.subbar{display:none}}
   @media (max-width:640px){.subbar{bottom:78px;padding:8px 13px 9px}.sb-ko{font-size:13px}.sb-zh{font-size:12px}}
@@ -558,6 +561,8 @@ function renderQ(){
   const sec = SECTIONS.find(s => s.id === it.secId);
   const r = ensureOrder(it);
   const total = S.pool.length;
+  $('quiz').classList.toggle('exam', S.mode === 'exam');
+  const stemText = S.mode === 'exam' ? it.stem.replace(/（[^（）]+）/g, function(m){ return /[一-龥]/.test(m) ? '' : m; }) : it.stem;
 
   $('qPos').textContent = String(S.pos+1).padStart(2,'0');
   $('qTotal').textContent = total;
@@ -577,7 +582,7 @@ function renderQ(){
   parts.push('<span class="sec-tag" style="background:#eef3f8;color:#51677d">' + esc(String(it.no)) + '.</span>');
   parts.push('</div>');
 
-  if (it.grp) parts.push('<p class="grp-line">' + esc(it.grp) + (it.grpZh ? '　· ' + esc(it.grpZh) : '') + '</p>');
+  if (it.grp) parts.push('<p class="grp-line">' + esc(it.grp) + (it.grpZh && S.mode !== 'exam' ? '　· ' + esc(it.grpZh) : '') + '</p>');
 
   // passage
   if (it.passage) {
@@ -618,7 +623,7 @@ function renderQ(){
   }
   if (it.note) parts.push('<div class="box note"><p>' + esc(it.note) + '</p></div>');
 
-  parts.push('<p class="stem">' + esc(it.stem).replace(/\n/g,'<br>') + '</p>');
+  parts.push('<p class="stem">' + esc(stemText).replace(/\n/g,'<br>') + '</p>');
 
   if (it.kind === 'choice') {
     parts.push('<div class="options" id="optBox">');
